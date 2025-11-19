@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Funciones de Búsqueda y Texto – Día del Logro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      /* Colores del colegio */
+      --red: #d7001b;
+      --red-dark: #900013;
+      --yellow: #f0c100;
+      --bg: #2a0205;
+      --text-main: #ffffff;
+      --text-soft: #ffe6e6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top, #5b000f 0, #190004 45%, #000 100%);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    .presentation {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      padding: 18px 22px;
+      overflow: hidden;
+    }
+
+    /* CABECERA  */
+    .top-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 18px;
+      margin-bottom: 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--red) 0%, #ff2d3a 50%, var(--red) 100%);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      border-bottom: 3px solid var(--yellow);
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-main {
+      width: 32px;          /* logo pequeño */
+      height: 32px;
+
+      background: url('image.png') center/contain no-repeat;
+      background-color: rgba(0,0,0,0.1);
+      
+    }
+
+    .brand-text-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .top-tag {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: rgba(0, 0, 0, 0.25);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      white-space: nowrap;
+    }
+
+    /* SLIDES */
+    .slides {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 120px); /* un poco menos para que quepa el menú más arriba */
+      margin-top: 4px;
+      z-index: 1;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 24px 28px;
+      border-radius: 26px;
+      background: linear-gradient(
+        135deg,
+        rgba(0, 0, 0, 0.76),
+        rgba(49, 0, 6, 0.94)
+      );
+      box-shadow: 0 20px 70px rgba(0, 0, 0, 0.9);
+
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 18px;
+
+      opacity: 0;
+      transform: translateX(40px) scale(0.97);
+      pointer-events: none;
+      transition:
+        opacity 360ms ease,
+        transform 360ms ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .slide.exit-left {
+      opacity: 0;
+      transform: translateX(-60px) scale(0.96);
+    }
+
+    .slide.exit-right {
+      opacity: 0;
+      transform: translateX(60px) scale(0.96);
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 2px solid rgba(240, 193, 0, 0.5); /* detalle amarillo */
+      padding-bottom: 8px;
+    }
+
+    .slide-heading-main {
+      max-width: 70%;
+    }
+
+    .slide-kicker {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--yellow);
+      margin-bottom: 6px;
+    }
+
+    .slide-title {
+      font-size: 34px;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .slide-subtitle {
+      font-size: 17px;
+      color: var(--text-soft);
+      max-width: 650px;
+    }
+
+    .slide-header-meta {
+      text-align: right;
+      font-size: 16px;          /* más grande */
+      color: var(--text-soft);
+      line-height: 1.4;
+    }
+
+    .slide-header-meta strong {
+      color: var(--yellow);
+      font-weight: 700;
+    }
+
+    .slide-body {
+      display: grid;
+      grid-template-columns: minmax(0, 2.5fr) minmax(0, 1.5fr);
+      gap: 24px;
+      align-items: stretch;
+      margin-top: 4px;
+    }
+
+    .slide-body.single {
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.2fr);
+    }
+
+    /* TEXTO PRINCIPAL  */
+    .main-text-block {
+      font-size: 18px;
+      line-height: 1.7;
+      color: var(--text-soft);
+    }
+
+    .main-text-block ul {
+      margin-top: 12px;
+      list-style: none;
+    }
+
+    .main-text-block li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 8px;
+    }
+
+    .main-text-block li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--yellow);
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .main-text-title {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    /* LADO DERECHO  */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 16px;
+    }
+
+    .image-slot {
+      position: relative;
+      flex: 1;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(
+        135deg,
+        rgba(215, 0, 27, 0.9),
+        rgba(144, 0, 19, 0.9)
+      );
+      border: 2px dashed rgba(255, 255, 255, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+      color: var(--text-soft);
+      font-size: 14px;
+    }
+
+    .image-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .image-slot-label {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      font-size: 12px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--yellow);
+    }
+
+    .side-note {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border-left: 4px solid var(--yellow);
+      font-size: 16px;
+      color: var(--text-soft);
+    }
+
+    .side-note strong {
+      color: #ffffff;
+    }
+
+    /* FOOTER NAV */
+    .footer-nav {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      bottom: 32px;   /* más arriba para no chocar con imágenes */
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-soft);
+      font-size: 13px;
+    }
+
+    .nav-left {
+      opacity: 0.9;
+    }
+
+    .nav-left strong {
+      color: var(--yellow);
+      font-weight: 600;
+    }
+
+    .nav-center {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-indicator {
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .nav-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      font-size: 20px;
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.7);
+    }
+
+    .dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .dot.active {
+      background: var(--yellow);
+      transform: scale(1.2);
+    }
+
+    /* SLIDE FINAL ESPECIAL */
+    .slide-final-wrapper {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 22px;
+      height: 100%;
+    }
+
+    .slide-final-wrapper h2 {
+      font-size: 60px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #ffffff;
+      border-bottom: 4px solid var(--yellow);
+      padding-bottom: 10px;
+    }
+
+    .slide-final-wrapper p {
+      font-size: 20px;
+      max-width: 700px;
+      color: var(--text-soft);
+    }
+
+    .slide-final-wrapper .final-badge {
+      margin-top: 8px;
+      font-size: 14px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    .final-logo {
+      width: 120px;
+      height: 120px;
+
+      background: url('image.png') center/contain no-repeat;
+      background-color: rgba(0,0,0,0.1);
+    }
+
+    /* MARCO DORADO PARA TODAS LAS IMÁGENES */
+    .marco-amarillo {
+    width: 100%;
+    height: 100%;
+    border-radius: 26px;
+    border: 3px solid var(--yellow);
+    box-shadow: 0 0 35px rgba(240,193,0,0.35);
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .presentation {
+        padding: 12px 10px;
+      }
+
+      .top-bar {
+        flex-direction: column;
+        gap: 6px;
+        border-radius: 20px;
+      }
+
+      .slides {
+        height: calc(100vh - 140px);
+      }
+
+      .slide {
+        padding: 18px 16px;
+        border-radius: 18px;
+      }
+
+      .slide-body,
+      .slide-body.single {
+        grid-template-columns: 1fr;
+      }
+
+      .slide-heading-main {
+        max-width: 100%;
+      }
+
+      .slide-header {
+        flex-direction: column;
+      }
+
+      .slide-header-meta {
+        text-align: left;
+      }
+
+      .slide-final-wrapper h2 {
+        font-size: 42px;
+      }
+
+      .slide-final-wrapper p {
+        font-size: 18px;
+      }
+    }
+    
+  </style>
+</head>
+<body>
+  <div class="presentation">
+    <header class="top-bar">
+      <div class="brand-left">
+        <!-- Cambia el fondo del div por tu logo real (logo_sfb.png) -->
+        <div class="logo-main"></div>
+        <div class="brand-text-main">
+          <div class="brand-title">CEP San Francisco de Borja</div>
+          <div class="brand-sub">Área de Computación · Excel avanzado</div>
+        </div>
+      </div>
+      <div class="top-tag">Día del Logro · 5to de Secundaria</div>
+    </header>
+
+    <main class="slides" id="slides">
+<!-- SLIDE 1 – PORTADA CON IMAGEN GRANDE -->
+<section class="slide active">
+  <!-- Encabezado reorganizado -->
+  <div class="slide-header" style="border-bottom: none; padding-bottom: 6px;">
+    <div class="slide-heading-main" style="max-width: 52%;">
+      <div class="slide-kicker">IV Bimestre · Computación</div>
+
+      <h1 class="slide-title" style="font-size: 44px; line-height: 1.15;">
+        Funciones de búsqueda y de<br>texto en Excel
+      </h1>
+
+      <p class="slide-subtitle" style="font-size: 20px;">
+        Presentación del trabajo del IV bimestre, donde usamos Excel para
+        automatizar tablas y formularios combinando funciones de búsqueda
+        con funciones de texto.
+      </p>
+    </div>
+    
+
+    <!-- Competencia + Desempeño -->
+    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:12px; margin-left:20px;">
+      <div class="slide-header-meta" style="font-size: 18px; text-align:right;">
+        <div style="margin-bottom:8px;">
+          <strong>Competencia</strong><br>
+          Gestiona proyectos de emprendimiento económico o social.
+        </div>
+        <div>
+          <strong>Desempeño</strong><br>
+          Aplica funciones de búsqueda y texto para organizar datos.
+        </div>
+      </div>
+      <p style="
+        font-size: 22px;
+        margin-top: 60px;
+        color: var(--yellow);
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-shadow: 0 0 8px rgba(240,193,0,0.35);
+        ">
+        Presentado por: Joaquín Amado
+        </p>
+    </div>
+    
+  </div>
+  
+
+  <!-- CUERPO DE LA PORTADA -->
+  <div class="slide-body" style="
+      display:grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 26px;
+      margin-top: 10px;
+  ">
+
+    <!-- LISTA DE CONTENIDOS -->
+    <div class="main-text-block" style="font-size: 20px; line-height: 1.8;">
+      <div class="main-text-title" style="font-size: 26px;">¿Qué vamos a mostrar?</div>
+
+      <ul>
+        <li style="font-size: 19px;">
+          Uso de <strong>BUSCARV, BUSCARH, INDICE y COINCIDIR</strong> para completar
+          tablas automáticamente.
+        </li>
+        <li style="font-size: 19px;">
+          Uso de <strong>MAYUSC, NOMPROPIO, IZQUIERDA, DERECHA, EXTRAE, TEXTO</strong>
+          para formatear nombres, códigos y fechas.
+        </li>
+        <li style="font-size: 19px;">
+          Aplicación en <strong>tabla de tours</strong> y
+          <strong>formulario del estudiante</strong>.
+        </li>
+      </ul>
+
+      <div class="side-note" style="font-size: 18px; margin-top:22px;">
+        Este proyecto une dos tipos de funciones que, al trabajar juntas, permiten
+        que Excel busque y presente información como un sistema automático.
+      </div>
+    </div>
+
+    <!-- IMAGEN GRANDE A LA DERECHA -->
+<div class="marco-amarillo"
+     style="background-image: url('0_auci8cPOlVdtkpdN.jpg'); height: 320px;">
+</div>
+
+  </div>
+</section>
+
+      <!-- SLIDE 2 -->
+      <section class="slide">
+        <div class="slide-header">
+          <div class="slide-heading-main">
+            <div class="slide-kicker">Visión global</div>
+            <h2 class="slide-title">Cómo se conectan las funciones de búsqueda y texto</h2>
+            <p class="slide-subtitle">
+              Un grupo de funciones encuentra el dato correcto; el otro grupo lo muestra
+              con el formato adecuado. Juntos permiten armar reportes claros.
+            </p>
+          </div>
+          <div class="slide-header-meta">
+            <div><strong>Sesiones</strong><br/>Búsqueda (S6) y Texto (S7).</div>
+          </div>
+        </div>
+
+        <div class="slide-body single">
+          <div class="main-text-block">
+            <div class="main-text-title">Dos bloques de funciones</div>
+            <ul>
+              <li><strong>Funciones de búsqueda:</strong> BUSCARV y BUSCARH para completar tablas a partir de códigos; INDICE + COINCIDIR para encontrar datos por posición; nombres de rango para manejar bloques completos.</li>
+              <li><strong>Funciones de texto:</strong> estandarizan nombres (MAYUSC, MINUSC, NOMPROPIO), extraen letras específicas (IZQUIERDA, DERECHA, EXTRAE), y dan formatos legibles a las fechas (TEXTO) y códigos (CONCAT).</li>
+            </ul>
+          </div>
+          <div class="side-panel">
+            <div class="marco-amarillo"
+                style="background-image: url('funciones.jpeg'); height: 350px;">
+            </div>
+          </div>
+        </div>
+      </section>
+
+<!-- SLIDE 3 – Sesión 6: Caso de búsqueda con rangos y BUSCARV -->
+<section class="slide">
+  <div class="slide-header">
+    <div class="slide-heading-main">
+      <div class="slide-kicker">Sesión 6 – Funciones de búsqueda</div>
+      <h2 class="slide-title">Caso: Archivo Realizo_S6</h2>
+      <p class="slide-subtitle">
+        En esta sesión trabajamos con una hoja llamada <strong>Datos1</strong>, donde
+        usamos BUSCARV y nombres de rango para completar una tabla de ventas y beneficios.
+      </p>
+    </div>
+    <div class="slide-header-meta">
+      <div><strong>Hoja principal:</strong><br>Datos1</div>
+      <div style="margin-top:6px;"><strong>Tipo de funciones:</strong><br>BUSCARV y cálculo de porcentajes.</div>
+    </div>
+  </div>
+
+  <div class="slide-body" style="grid-template-columns: 1.6fr 1fr; gap: 24px;">
+
+    <div class="main-text-block" style="font-size: 19px; line-height: 1.8;">
+      <div class="main-text-title" style="font-size: 24px;">
+        ¿Qué hicimos en esta hoja?
+      </div>
+      <ul>
+        <li>
+          Creamos <strong>nombres de rango</strong> en la hoja Datos1:
+          <strong>Zona</strong> para el rango A4:E8 y <strong>Ventas</strong> para el rango A11:E15.
+        </li>
+        <li>
+          Aplicamos <strong>BUSCARV</strong> para hallar la
+          <strong>Unidad de negocio, Área, País contratante y Movilidad</strong>
+          a partir del código, usando la primera tabla de Datos1.
+        </li>
+        <li>
+          Completamos la <strong>Comisión</strong> y el <strong>Bono recibido</strong>
+          multiplicando el porcentaje por el monto de ventas.
+        </li>
+        <li>
+          Calculamos también el <strong>Vale de consumo</strong> y los
+          <strong>Beneficios</strong>, de acuerdo a la segunda tabla de la hoja Datos1.
+        </li>
+      </ul>
+
+      <div class="side-note" style="font-size: 17px; margin-top: 18px;">
+        Con este archivo vimos que, definiendo bien los rangos y usando BUSCARV,
+        podemos completar muchas columnas de una sola tabla a partir de una base de datos
+        central, sin escribir todo a mano.
+      </div>
+    </div>
+
+    <!-- Imagen del caso Realizo_S6 -->
+    <div class="marco-amarillo"
+         style="background-image: url('sesion6.jpeg'); height: 350px;">
+      <!-- Reemplaza sesion6_busqueda.png por una captura del archivo Realizo_S6 -->
+    </div>
+
+  </div>
+</section>
+<!-- SLIDE 4 – Sesión 7: Formulario con funciones de texto (versión ordenada) -->
+<section class="slide">
+  <!-- ENCABEZADO -->
+  <div class="slide-header">
+    <div class="slide-heading-main">
+      <div class="slide-kicker">Sesión 7 – Funciones de texto</div>
+
+      <h2 class="slide-title">Caso: Archivo Realizo_S7</h2>
+
+      <p class="slide-subtitle">
+        En esta sesión trabajamos un <strong>formulario automatizado</strong> donde las
+        funciones de texto generan códigos, formatean nombres y muestran fechas con un formato claro.
+      </p>
+    </div>
+
+    <div class="slide-header-meta">
+      <div><strong>Hoja de trabajo:</strong><br>Hoja2</div>
+      <div style="margin-top: 6px;">
+        <strong>Funciones usadas:</strong><br>
+        MAYUSC, NOMPROPIO, IZQUIERDA, EXTRAE, TEXTO, CONCAT.
+      </div>
+    </div>
+  </div>
+
+  <!-- CUERPO: TEXTO IZQUIERDA + IMAGEN DERECHA -->
+  <div class="slide-body"
+       style="grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: flex-start;">
+
+    <!-- TEXTO -->
+    <div class="main-text-block" style="font-size: 19px; line-height: 1.75;">
+      <div class="main-text-title" style="font-size: 24px; margin-bottom: 10px;">
+        ¿Qué automatizamos en el formulario?
+      </div>
+
+      <ul style="margin-bottom: 24px;">
+        <li>En <strong>I7</strong> aplicamos <strong>MAYUSC</strong> para el nombre del colegio.</li>
+        <li>En <strong>I9</strong> generamos el <strong>código del estudiante</strong> combinando letras del nombre, apellido, año y grado.</li>
+        <li>En <strong>I11, I13, I15, I21</strong> usamos <strong>NOMPROPIO</strong> para nombres con inicial mayúscula.</li>
+        <li>En <strong>I17</strong> tomamos solo la <strong>primera letra</strong> del nombre.</li>
+        <li>En <strong>I19</strong> y <strong>I25</strong> usamos <strong>TEXTO</strong> para formatear fechas: “dd mmmm” y “dd mmmm aaaa”.</li>
+        <li>En <strong>I23</strong> concatenamos el <strong>grado/año</strong> con el <strong>nivel</strong>.</li>
+      </ul>
+
+      <!-- NOTA FINAL -->
+      <div class="side-note"
+           style="font-size: 17px; margin-top: 20px; padding: 12px 16px;">
+        Al ingresar datos en la hoja base, el formulario se completa solo:
+        genera códigos, corrige mayúsculas y muestra fechas correctamente gracias
+        a las funciones de texto.
+      </div>
+    </div>
+
+    <!-- IMAGEN PRINCIPAL ARRIBA -->
+    <div>
+      <div class="marco-amarillo"
+           style="background-image: url('sesion7.jpeg');
+                  height: 400px; margin-bottom: 18px;">
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+
+<!-- SLIDE 5 – CON IMAGEN A LA DERECHA -->
+<section class="slide">
+  <div class="slide-header">
+    <div class="slide-heading-main">
+      <div class="slide-kicker">Fuera del aula</div>
+      <h2 class="slide-title">¿Para qué sirve esto en la vida real?</h2>
+      <p class="slide-subtitle">
+        Estas funciones son parte de lo que se usa en empresas y universidades
+        para manejar listas grandes de información, automatizar reportes y
+        estandarizar datos.
+      </p>
+    </div>
+  </div>
+
+  <div class="slide-body" style="grid-template-columns: 1.5fr 1fr; gap: 26px;">
+    
+    <!-- TEXTO IZQUIERDO -->
+    <div class="main-text-block" style="font-size: 19px; line-height: 1.8;">
+      <div class="main-text-title" style="font-size: 24px;">Aplicaciones prácticas</div>
+      <ul>
+        <li>Listas de clientes o estudiantes donde se buscan datos por código o nombre.</li>
+        <li>Reportes de ventas donde se calculan montos y comisiones automáticamente.</li>
+        <li>Formularios que generan códigos únicos y muestran fechas legibles.</li>
+        <li>Automatizar tareas repetitivas sin necesidad de programar, solo con funciones de Excel.</li>
+      </ul>
+
+      <div class="side-note" style="margin-top: 20px; font-size: 17px;">
+        Excel sigue siendo una de las herramientas más usadas en el mundo laboral,
+        justamente porque puede automatizar cálculos y organizar información sin
+        necesidad de escribir una sola línea de código.
+      </div>
+    </div>
+
+    <!-- IMAGEN A LA DERECHA -->
+    <div class="marco-amarillo"
+        style="background-image: url('diario.jpg'); height: 320px;">
+    </div>
+
+  </div>
+</section>
+
+      <!-- SLIDE 7 – FINAL -->
+      <section class="slide">
+        <div class="slide-final-wrapper">
+          <div class="final-logo"></div>
+          <h2>GRACIAS</h2>
+          <p>
+            Este fue el trabajo del IV bimestre en Computación:
+            funciones de búsqueda y de texto aplicadas a proyectos reales de Excel.
+          </p>
+          <p>
+            <strong>Presenta:</strong> Joaquín Amado · 5to de Secundaria · CEP San Francisco de Borja
+          </p>
+          <div class="final-badge">
+            Día del Logro – Área de Computación
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-nav">
+      <div class="nav-left">
+        Navegación: <strong>← →</strong> o <strong>W / A / S / D</strong> para cambiar de diapositiva.
+      </div>
+      <div class="nav-center">
+        <div class="nav-indicator" id="slideIndicator">Diapositiva 1 / 7</div>
+        <div class="nav-buttons">
+          <button class="nav-btn" id="prevBtn" aria-label="Anterior">&larr;</button>
+          <div class="dots" id="dots"></div>
+          <button class="nav-btn" id="nextBtn" aria-label="Siguiente">&rarr;</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const dotsContainer = document.getElementById("dots");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const slideIndicator = document.getElementById("slideIndicator");
+
+    let current = 0;
+
+    // Crear dots
+    slides.forEach((_, index) => {
+      const dot = document.createElement("div");
+      dot.className = "dot" + (index === 0 ? " active" : "");
+      dot.dataset.index = index;
+      dotsContainer.appendChild(dot);
+    });
+
+    const dots = Array.from(document.querySelectorAll(".dot"));
+
+    function updateIndicator() {
+      slideIndicator.textContent = `Diapositiva ${current + 1} / ${slides.length}`;
+    }
+
+    function goToSlide(targetIndex, direction = 1) {
+      if (targetIndex === current || targetIndex < 0 || targetIndex >= slides.length) return;
+
+      const currentSlide = slides[current];
+      const nextSlide = slides[targetIndex];
+
+      currentSlide.classList.remove("active");
+      currentSlide.classList.add(direction === 1 ? "exit-left" : "exit-right");
+
+      nextSlide.classList.remove("exit-left", "exit-right");
+      nextSlide.classList.add("active");
+
+      dots[current].classList.remove("active");
+      dots[targetIndex].classList.add("active");
+
+      current = targetIndex;
+      updateIndicator();
+
+      setTimeout(() => {
+        currentSlide.classList.remove("exit-left", "exit-right");
+      }, 360);
+    }
+
+    function next() {
+      if (current === slides.length - 1) return; // no pasar de la última
+      const nextIndex = current + 1;
+      goToSlide(nextIndex, 1);
+    }
+
+    function prev() {
+      if (current === 0) return; // no ir antes de la primera
+      const prevIndex = current - 1;
+      goToSlide(prevIndex, -1);
+    }
+
+    nextBtn.addEventListener("click", next);
+    prevBtn.addEventListener("click", prev);
+
+    dots.forEach(dot => {
+      dot.addEventListener("click", () => {
+        const index = Number(dot.dataset.index);
+        if (index === current) return;
+        const direction = index > current ? 1 : -1;
+        goToSlide(index, direction);
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const key = e.key;
+      if (key === "ArrowRight" || key === "d" || key === "D" || key === "w" || key === "W") {
+        next();
+      }
+      if (key === "ArrowLeft" || key === "a" || key === "A" || key === "s" || key === "S") {
+        prev();
+      }
+    });
+
+    updateIndicator();
+  </script>
+</body>
+</html>
